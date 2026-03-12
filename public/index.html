@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sakhi's Ultimate Cafe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body class="bg-gray-100 font-poppins transition-colors duration-300 flex flex-col h-screen overflow-hidden">
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 bg-gray-900 flex flex-col items-center justify-center z-50">
+        <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-yellow-500 mb-4"></div>
+        <h2 class="text-white text-xl font-light tracking-widest">BREWING SYSTEM...</h2>
+        <p class="text-gray-500 text-sm mt-2">Developed by Sakhi</p>
+    </div>
+
+    <!-- Top Nav -->
+    <nav class="bg-white/90 backdrop-blur-md shadow-sm z-40 flex-shrink-0">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-mug-hot text-yellow-600 text-2xl"></i>
+                <h1 class="text-xl font-bold text-gray-800 hidden md:block">Sakhi's Cafe</h1>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <div class="flex space-x-1 bg-gray-200 p-1 rounded-lg">
+                <button onclick="switchTab('pos')" class="nav-btn active px-4 py-1.5 rounded-md text-sm font-medium transition">POS</button>
+                <button onclick="switchTab('inventory')" class="nav-btn px-4 py-1.5 rounded-md text-sm font-medium transition">Inventory</button>
+                <button onclick="switchTab('reports')" class="nav-btn px-4 py-1.5 rounded-md text-sm font-medium transition">Reports</button>
+                <button onclick="switchTab('settings')" class="nav-btn px-4 py-1.5 rounded-md text-sm font-medium transition">Settings</button>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <button onclick="toggleCart()" class="relative p-2 hover:bg-gray-100 rounded-full">
+                    <i class="fas fa-shopping-cart text-gray-600"></i>
+                    <span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                </button>
+                <button onclick="toggleTheme()" class="p-2 hover:bg-gray-100 rounded-full"><i class="fas fa-moon text-gray-600"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-6 relative">
+        
+        <!-- POS TAB -->
+        <div id="tab-pos" class="tab-content block">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div class="glass-panel p-4 rounded-xl"><h3 class="text-gray-500 text-sm">Today's Sales</h3><p class="text-2xl font-bold" id="pos-sales">$0.00</p></div>
+                <div class="glass-panel p-4 rounded-xl"><h3 class="text-gray-500 text-sm">Orders</h3><p class="text-2xl font-bold" id="pos-orders">0</p></div>
+                <div class="glass-panel p-4 rounded-xl"><h3 class="text-gray-500 text-sm">Low Stock</h3><p class="text-2xl font-bold text-red-500" id="pos-lowstock">0</p></div>
+            </div>
+            <h2 class="text-xl font-bold mb-4">Menu</h2>
+            <div id="product-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+        </div>
+
+        <!-- INVENTORY TAB -->
+        <div id="tab-inventory" class="tab-content hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Inventory Management</h2>
+                <button onclick="openAddProductModal()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"><i class="fas fa-plus mr-2"></i>Add Product</button>
+            </div>
+            <div class="glass-panel rounded-xl overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-300 uppercase text-xs">
+                        <tr><th class="p-4">Product</th><th class="p-4">Category</th><th class="p-4">Price</th><th class="p-4">Cost</th><th class="p-4">Stock</th><th class="p-4">Action</th></tr>
+                    </thead>
+                    <tbody id="inventory-table-body" class="divide-y divide-gray-200 dark:divide-gray-700"></tbody>
+                </table>
+            </div>
+            <h3 class="text-xl font-bold mt-8 mb-4">Raw Materials</h3>
+            <div id="raw-materials-list" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- REPORTS TAB -->
+        <div id="tab-reports" class="tab-content hidden">
+            <h2 class="text-2xl font-bold mb-6">Analytics Dashboard</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-panel p-6 rounded-xl">
+                    <h3 class="font-bold mb-4">Sales Overview (Last 7 Days)</h3>
+                    <canvas id="salesChart"></canvas>
+                </div>
+                <div class="glass-panel p-6 rounded-xl">
+                    <h3 class="font-bold mb-4">Top Selling Products</h3>
+                    <canvas id="productsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div id="tab-settings" class="tab-content hidden">
+            <h2 class="text-2xl font-bold mb-6">System Settings</h2>
+            <div class="glass-panel p-6 rounded-xl max-w-2xl">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-1">Cafe Name</label>
+                    <input type="text" id="setting-cafe-name" class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-1">Tax Rate (%)</label>
+                    <input type="number" id="setting-tax" step="0.01" class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                </div>
+                <button onclick="saveSettings()" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Save Changes</button>
+                
+                <hr class="my-6 border-gray-300 dark:border-gray-600">
+                <h3 class="text-red-500 font-bold mb-2">Danger Zone</h3>
+                <button onclick="resetDatabase()" class="border border-red-500 text-red-500 px-4 py-2 rounded hover:bg-red-500 hover:text-white transition">Reset All Data</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full md:w-96 bg-white dark:bg-gray-800 shadow-2xl transform translate-x-full transition-transform duration-300 z-50 flex flex-col">
+        <div class="p-4 border-b dark:border-gray-700 flex justify-between items-center">
+            <h2 class="text-xl font-bold">Current Order</h2>
+            <button onclick="toggleCart()"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+        <div class="p-4 border-t dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+            <div class="flex justify-between mb-2"><span>Subtotal</span><span id="cart-subtotal">$0.00</span></div>
+            <div class="flex justify-between mb-4"><span>Tax</span><span id="cart-tax">$0.00</span></div>
+            <div class="flex justify-between mb-4 text-xl font-bold"><span>Total</span><span id="cart-total">$0.00</span></div>
+            <button onclick="openCheckout()" class="w-full bg-yellow-600 text-white py-3 rounded-xl font-bold hover:bg-yellow-700">Checkout</button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl w-full max-w-md">
+            <h2 class="text-2xl font-bold mb-4">Complete Payment</h2>
+            <div class="flex justify-between mb-4 text-xl"><span>Total:</span><span id="modal-total" class="font-bold"></span></div>
+            <select id="payment-method" class="w-full p-3 border rounded-lg mb-4 dark:bg-gray-700">
+                <option value="Cash">Cash</option><option value="Card">Card</option><option value="Mobile">Mobile</option>
+            </select>
+            <div class="flex space-x-3">
+                <button onclick="closeCheckout()" class="flex-1 py-3 border rounded-xl">Cancel</button>
+                <button onclick="processSale()" class="flex-1 py-3 bg-green-600 text-white rounded-xl font-bold">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="add-product-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl w-full max-w-md">
+            <h2 class="text-2xl font-bold mb-4">Add New Product</h2>
+            <input id="new-prod-name" placeholder="Name" class="w-full p-2 mb-2 border rounded dark:bg-gray-700">
+            <input id="new-prod-price" type="number" step="0.01" placeholder="Price" class="w-full p-2 mb-2 border rounded dark:bg-gray-700">
+            <input id="new-prod-cost" type="number" step="0.01" placeholder="Cost" class="w-full p-2 mb-2 border rounded dark:bg-gray-700">
+            <input id="new-prod-cat" placeholder="Category" class="w-full p-2 mb-2 border rounded dark:bg-gray-700">
+            <input id="new-prod-stock" type="number" placeholder="Initial Stock" class="w-full p-2 mb-4 border rounded dark:bg-gray-700">
+            <div class="flex space-x-3">
+                <button onclick="document.getElementById('add-product-modal').classList.add('hidden')" class="flex-1 py-2 border rounded">Cancel</button>
+                <button onclick="addNewProduct()" class="flex-1 py-2 bg-blue-600 text-white rounded">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg transform translate-y-20 transition-transform duration-300 z-50">
+        <span id="toast-message">Success!</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white/80 backdrop-blur-md py-4 border-t border-gray-200 flex-shrink-0 text-center">
+        <p class="text-yellow-600 text-xs font-semibold tracking-widest uppercase"><i class="fas fa-code"></i> Developed by Sakhi</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

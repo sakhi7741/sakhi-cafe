@@ -1,0 +1,25 @@
+.f.font-poppins { font-family: 'Poppins', sans-serif; }
+.glass-panel { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.3); transition: all 0.2s; }
+.glass-panel:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+
+/* Dark Mode */
+body.dark-mode { background-color: #1a202c; color: #e2e8f0; }
+body.dark-mode .glass-panel { background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255, 255, 255, 0.05); }
+body.dark-mode nav, body.dark-mode footer { background: rgba(17, 24, 39, 0.9); }
+body.dark-mode input, body.dark-mode select { background: #2d3748; border-color: #4a5568; color: white; }
+
+/* Tabs */
+.nav-btn.active { 
+    background: white; 
+    color: #1a202c; 
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1); 
+}
+body.dark-mode .nav-btn.active { background: #2d3748; color: white; }
+
+/* Loading */
+#loading-screen { animation: fadeOut 1s ease-in-out 2.5s forwards; pointer-events: none; }
+@keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+
+/* Utilities */
+.product-card { transition: transform 0.2s; }
+.product-card:hover { transform: scale(1.03); cursor: pointer; }

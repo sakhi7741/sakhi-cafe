@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "cafeName": "Sakhi's Cafe",
+    "currency": "$",
+    "taxRate": 0.05,
+    "theme": "light"
+  },
+  "products": [
+    { "id": 1, "name": "Classic Latte", "price": 4.50, "category": "Hot Coffee", "color": "#6F4E37", "stock": 100 },
+    { "id": 2, "name": "Iced Cappuccino", "price": 5.00, "category": "Cold Coffee", "color": "#A07855", "stock": 80 },
+    { "id": 3, "name": "Espresso Shot", "price": 2.50, "category": "Hot Coffee", "color": "#3E2723", "stock": 200 },
+    { "id": 4, "name": "Croissant", "price": 3.00, "category": "Pastry", "color": "#D7CCC8", "stock": 50 },
+    { "id": 5, "name": "Green Tea", "price": 3.50, "category": "Tea", "color": "#66BB6A", "stock": 60 }
+  ],
+  "sales": [],
+  "inventory": [
+    { "id": 1, "item": "Coffee Beans (kg)", "quantity": 10, "unit": "kg", "minLevel": 2 },
+    { "id": 2, "item": "Milk (Liters)", "quantity": 20, "unit": "L", "minLevel": 5 },
+    { "id": 3, "item": "Cups", "quantity": 500, "unit": "pcs", "minLevel": 100 }
+  ],
+  "logs": []
